@@ -1,0 +1,659 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#241a3b">
+<title>Una aventura para mi princesa</title>
+<style>
+:root{--ink:#21172f;--pink:#ff8fb8;--cream:#fff3dc;--violet:#9b82d6;--mint:#a9e6cb}
+*{box-sizing:border-box}
+body{margin:0;background:#171326;color:var(--cream);font-family:"Courier New",monospace;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:14px}
+#game{width:min(100%,760px);min-height:650px;background:linear-gradient(180deg,#30244b,#211a38 70%);border:5px solid #66528e;box-shadow:0 0 0 5px #100d1c,0 18px 50px #090711;border-radius:10px;overflow:hidden;position:relative}
+.top{display:flex;justify-content:space-between;gap:10px;padding:12px 16px;background:#171326;border-bottom:3px solid #66528e;font-size:12px;color:#f9d6e5}
+.brand{font-weight:bold;letter-spacing:1px}
+.hearts{color:#ff8fb8;letter-spacing:3px}
+.scene{padding:22px 20px 18px;min-height:560px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.pixel-sky{width:100%;height:190px;border:4px solid #7864a5;background:linear-gradient(#f5a8bd 0%,#d99bc5 48%,#62568f 100%);position:relative;overflow:hidden;margin-bottom:20px;image-rendering:pixelated}
+.sun{position:absolute;right:14%;top:25px;width:48px;height:48px;background:#ffe7a5;box-shadow:0 0 0 8px #ffe7a533}
+.cloud{position:absolute;background:#ffe2e9;width:70px;height:15px;top:40px;left:12%;box-shadow:12px -10px #ffe2e9,25px 0 #ffe2e9}
+.hill{position:absolute;bottom:-28px;width:120%;height:90px;background:#746a9f;transform:rotate(-5deg);left:-10%}
+.ground{position:absolute;bottom:0;width:100%;height:28px;background:#3d755f;border-top:5px solid #a9e6cb}
+.pixel-couple{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);font-size:48px;filter:drop-shadow(3px 4px #39284e)}
+h1{font-size:clamp(20px,5vw,30px);line-height:1.3;color:#ffd1e1;margin:0 0 12px;text-shadow:3px 3px #6b477d}
+p{font-size:15px;line-height:1.7;max-width:590px;margin:8px auto;color:#fff2e8}
+.dialog{background:#fff3dc;color:#30213f;border:4px solid #f4a9c4;padding:16px;margin:14px 0;width:100%;text-align:left;line-height:1.7;box-shadow:5px 5px #130e20}
+.dialog strong{color:#9a4d79}
+button{font-family:inherit;font-weight:bold;font-size:14px;color:#261b36;background:#ffd1e1;border:0;border-bottom:5px solid #c36c95;padding:14px 18px;cursor:pointer;min-height:48px}
+button:active{transform:translateY(3px);border-bottom-width:2px}
+.choices{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:100%;margin-top:14px}
+.choices button{flex:1 1 210px;max-width:100%}
+.photo{width:min(100%,410px);max-height:310px;object-fit:contain;background:#130f20;border:5px solid #ffd1e1;padding:4px;box-shadow:6px 6px #110d1d}
+.photo-caption{font-size:12px;color:#f5c7d9;margin-top:8px}
+.photo-nav{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;justify-content:center}
+.progress{height:8px;background:#47385f}
+.progress span{display:block;height:100%;width:0;background:#ff9fc0;transition:width .3s}
+.footer{padding:10px;text-align:center;color:#cbb9dc;font-size:10px;background:#171326}
+.big-heart{font-size:68px;animation:pulse 1.3s infinite}
+@keyframes pulse{50%{transform:scale(1.12)}}
+.note{font-size:12px;color:#d9c9e9;margin-top:12px}
+
+/* Escena final de 16 bits */
+.final-scene{
+    position:relative;
+    width:100%;
+    height:370px;
+    overflow:hidden;
+    border:4px solid #7864a5;
+    margin:20px 0;
+    background:linear-gradient(#2384f4 0%,#50b5ff 68%,#8bd5ff 100%);
+    image-rendering:pixelated;
+    isolation:isolate;
+}
+.final-sun{
+    position:absolute;
+    width:48px;
+    height:48px;
+    top:35px;
+    right:13%;
+    background:#ffe66d;
+    box-shadow:0 0 0 7px #ffe66d33;
+}
+.game-cloud{
+    position:absolute;
+    width:54px;
+    height:18px;
+    background:#fff;
+    border:3px solid #d7efff;
+    top:75px;
+    left:12%;
+    box-shadow:12px -12px #fff,24px 0 #fff,12px 0 #fff;
+    animation:cloudMove 18s linear infinite;
+}
+.game-cloud.cloud-two{
+    top:125px;
+    left:72%;
+    transform:scale(.7);
+    animation:cloudMove 24s linear infinite reverse;
+}
+@keyframes cloudMove{
+    from{translate:-20px 0}
+    to{translate:35px 0}
+}
+.final-hill{
+    position:absolute;
+    bottom:58px;
+    width:190px;
+    height:105px;
+    background:#38a65c;
+    border:5px solid #176c48;
+    border-radius:90px 90px 0 0;
+}
+.final-hill:before{
+    content:"";
+    position:absolute;
+    top:30px;
+    left:40%;
+    width:9px;
+    height:9px;
+    background:#176c48;
+    box-shadow:18px 0 #176c48;
+}
+.hill-left{left:-55px}
+.hill-right{right:-75px;transform:scale(.8)}
+.final-bush{
+    position:absolute;
+    bottom:59px;
+    width:60px;
+    height:28px;
+    background:#58c84b;
+    border:4px solid #248447;
+    border-radius:50% 50% 0 0;
+}
+.bush-one{left:12%}
+.bush-two{right:17%}
+.final-ground{
+    position:absolute;
+    bottom:0;
+    width:100%;
+    height:65px;
+    background:
+      linear-gradient(135deg,transparent 25%,#9b572b 25%,#9b572b 50%,transparent 50%) 0 0/24px 24px,
+      linear-gradient(45deg,#d98239 25%,#b9682f 25%,#b9682f 50%,#d98239 50%) 0 0/24px 24px;
+    border-top:9px solid #79d44b;
+    box-shadow:inset 0 5px #b4f36b;
+    z-index:3;
+}
+.ground-detail{
+    position:absolute;
+    bottom:47px;
+    width:100%;
+    height:5px;
+    background:#246c3b;
+    z-index:3;
+}
+.brick-block{
+    position:absolute;
+    width:44px;
+    height:38px;
+    background:#c86b32;
+    border:4px solid #71351f;
+    box-shadow:inset 0 5px #ed9a4b,inset 0 -5px #8e4628;
+}
+.brick-block:after{
+    content:"";
+    position:absolute;
+    left:16px;
+    top:0;
+    height:100%;
+    border-left:3px solid #71351f;
+}
+.brick-one{left:0;top:190px}
+.brick-two{left:44px;top:190px}
+.brick-three{right:0;top:190px}
+.question-block{
+    position:absolute;
+    top:145px;
+    left:20%;
+    width:43px;
+    height:43px;
+    background:#f9b928;
+    border:4px solid #a85b20;
+    color:#fff4bd;
+    font-family:Arial,sans-serif;
+    font-size:30px;
+    font-weight:bold;
+    line-height:34px;
+    text-shadow:2px 2px #9c571f;
+    box-shadow:inset 0 0 0 3px #ffdf68;
+    animation:blockBounce 1.8s ease-in-out infinite;
+}
+@keyframes blockBounce{50%{transform:translateY(-5px)}}
+.final-castle{
+    position:absolute;
+    right:4%;
+    bottom:57px;
+    width:90px;
+    height:105px;
+    background:#c96b37;
+    border:5px solid #71351f;
+    z-index:1;
+    box-shadow:inset 0 10px #ed9b55;
+}
+.final-castle:before{
+    content:"";
+    position:absolute;
+    left:-12px;
+    top:-20px;
+    width:100px;
+    height:18px;
+    background:repeating-linear-gradient(90deg,#c96b37 0 15px,#71351f 15px 19px);
+    border:4px solid #71351f;
+}
+.final-castle:after{
+    content:"";
+    position:absolute;
+    bottom:0;
+    left:27px;
+    width:26px;
+    height:37px;
+    background:#29182b;
+    border-radius:15px 15px 0 0;
+}
+.castle-window{
+    position:absolute;
+    top:27px;
+    left:31px;
+    width:18px;
+    height:24px;
+    background:#31203a;
+    border-radius:10px 10px 0 0;
+}
+.final-flag{
+    position:absolute;
+    right:10%;
+    bottom:165px;
+    width:3px;
+    height:75px;
+    background:#71351f;
+    z-index:2;
+}
+.final-flag:after{
+    content:"♥";
+    position:absolute;
+    top:0;
+    left:3px;
+    width:35px;
+    height:25px;
+    color:#ed315e;
+    font-size:19px;
+    line-height:24px;
+    text-align:center;
+    background:#fff4dc;
+    border:3px solid #71351f;
+}
+.final-character{
+    position:absolute;
+    bottom:58px;
+    width:94px;
+    height:125px;
+    z-index:4;
+}
+.final-nahum{
+    left:5%;
+    animation:walkNahum 3.2s cubic-bezier(.45,0,.25,1) forwards;
+}
+.final-cristel{
+    right:5%;
+    animation:walkCristel 3.2s cubic-bezier(.45,0,.25,1) forwards;
+}
+.character-sprite{
+    width:100%;
+    height:100%;
+    overflow:visible;
+    image-rendering:pixelated;
+    filter:drop-shadow(3px 4px #17345c66);
+}
+.sprite-skin{fill:#a96743}
+.sprite-skin-light{fill:#f2cdb5}
+.sprite-hair-nahum{fill:#17121a}
+.sprite-hair-cristel{fill:#302019}
+.sprite-blue{fill:#245bd0}
+.sprite-blue-light{fill:#4989f2}
+.sprite-pink{fill:#ed5a9b}
+.sprite-pink-light{fill:#ff9dc5}
+.sprite-pants{fill:#29304c}
+.sprite-shoes{fill:#fff1df}
+.sprite-frame{fill:none;stroke:#3b2925;stroke-width:3}
+.sprite-frame-cristel{fill:none;stroke:#b99554;stroke-width:3}
+.sprite-lens{fill:#b9eaff;fill-opacity:.25}
+.sprite-eye{fill:#21172f}
+.sprite-mole{fill:#4b211b}
+.leg-back,.leg-front,.arm-back,.arm-front{transform-box:fill-box}
+.leg-back,.leg-front{
+    transform-origin:top center;
+    animation:legWalk .28s ease-in-out infinite alternate;
+}
+.leg-front{animation-delay:-.28s}
+.arm-back,.arm-front{
+    transform-origin:top center;
+    animation:armWalk .28s ease-in-out infinite alternate;
+}
+.arm-front{animation-delay:-.28s}
+.final-character .character-sprite{
+    animation:bodyBounce .28s ease-in-out infinite alternate;
+}
+@keyframes legWalk{
+    from{transform:rotate(-19deg)}
+    to{transform:rotate(19deg)}
+}
+@keyframes armWalk{
+    from{transform:rotate(20deg)}
+    to{transform:rotate(-20deg)}
+}
+@keyframes bodyBounce{
+    from{translate:0 0}
+    to{translate:0 -4px}
+}
+@keyframes walkNahum{
+    0%{left:5%}
+    15%{left:10%}
+    35%{left:23%}
+    55%{left:30%}
+    78%,100%{left:calc(50% - 125px)}
+}
+
+@keyframes walkCristel{
+    0%{right:5%}
+    15%{right:10%}
+    35%{right:23%}
+    55%{right:30%}
+    78%,100%{right:calc(50% - 125px)}
+}
+
+/* Inclinación para el beso */
+.final-character.final-nahum .character-sprite{
+    animation:
+      bodyBounce .28s ease-in-out infinite alternate,
+      nahumKiss 3.2s steps(1,end) forwards;
+    transform-origin:70% 45%;
+}
+.final-character.final-cristel .character-sprite{
+    animation:
+      bodyBounce .28s ease-in-out infinite alternate,
+      cristelKiss 3.2s steps(1,end) forwards;
+    transform-origin:30% 45%;
+}
+@keyframes nahumKiss{
+    0%,78%{transform:translateX(0) rotate(0deg)}
+    100%{transform:translateX(8px) rotate(10deg)}
+}
+@keyframes cristelKiss{
+    0%,78%{transform:scaleX(-.88) translateX(0) rotate(0deg)}
+    100%{transform:scaleX(-.88) translateX(8px) rotate(-8deg)}
+}
+.final-character .leg-back,
+.final-character .leg-front{
+    animation:legWalk .28s ease-in-out infinite alternate,stopLegs 3.2s steps(1,end) forwards;
+}
+@keyframes stopLegs{
+    0%,78%{transform:rotate(0deg)}
+    100%{transform:rotate(0deg)}
+}
+.final-character .arm-back,
+.final-character .arm-front{
+    animation:armWalk .28s ease-in-out infinite alternate,stopArms 3.2s steps(1,end) forwards;
+}
+@keyframes stopArms{
+    0%,78%{transform:rotate(0deg)}
+    100%{transform:rotate(-35deg)}
+}
+
+/* Corona de princesa y apariencia de Cristel */
+.final-cristel .character-sprite{
+    transform:scaleX(-.88);
+    transform-origin:center center;
+}
+.final-cristel .princess-crown{
+    transform-origin:center;
+}
+.final-hearts{
+    position:absolute;
+    top:24%;
+    left:0;
+    width:100%;
+    text-align:center;
+    font-size:30px;
+    opacity:0;
+    z-index:6;
+    animation:showHearts 1s ease 3.2s forwards,heartFloat 2s ease-in-out 4.2s infinite;
+}
+@keyframes showHearts{
+    to{opacity:1;transform:translateY(-12px)}
+}
+@keyframes heartFloat{
+    50%{translate:0 -10px}
+}
+.final-hug-text{
+    position:absolute;
+    top:12%;
+    left:0;
+    width:100%;
+    text-align:center;
+    color:#fff3dc;
+    font-size:clamp(12px,3vw,17px);
+    font-weight:bold;
+    opacity:0;
+    z-index:6;
+    text-shadow:2px 2px #39284e,-1px -1px #39284e;
+    animation:showMessage 1s ease 3.6s forwards;
+}
+.final-kiss{
+    position:absolute;
+    z-index:7;
+    top:43%;
+    left:50%;
+    font-size:27px;
+    opacity:0;
+    transform:translate(-50%,10px) scale(.5);
+    animation:kissAppear .7s ease 3.4s forwards;
+}
+@keyframes kissAppear{
+    to{opacity:1;transform:translate(-50%,-8px) scale(1.2)}
+}
+.final-message{
+    opacity:0;
+    animation:showMessage 1.5s ease 3.8s forwards;
+}
+.final-ending-text{text-align:center;line-height:1.8}
+@keyframes showMessage{to{opacity:1}}
+
+@media(max-width:480px){
+    #game{min-height:calc(100vh - 28px)}
+    .scene{padding:16px 13px;min-height:570px}
+    .pixel-sky{height:165px}
+    .dialog{font-size:13px}
+    p{font-size:14px}
+    .final-scene{height:330px}
+    .final-character{width:78px;height:110px;bottom:58px}
+    .final-castle{transform:scale(.75);transform-origin:bottom right;right:2%}
+    .final-flag{right:9%;bottom:145px}
+    .question-block{left:17%;top:130px;transform:scale(.85)}
+    .brick-one,.brick-two,.brick-three{top:175px}
+    @keyframes walkNahum{
+    0%{left:1%}
+    15%{left:5%}
+    35%{left:18%}
+    55%{left:25%}
+    78%,100%{left:calc(50% - 100px)}
+	}
+
+	@keyframes walkCristel{
+    0%{right:1%}
+    15%{right:5%}
+    35%{right:18%}
+    55%{right:25%}
+    78%,100%{right:calc(50% - 100px)}
+	}
+}
+@media(prefers-reduced-motion:reduce){
+    .final-character,.final-character .character-sprite,.final-hearts,.final-hug-text,.final-kiss,.final-message{
+        animation-duration:.01ms!important;
+        animation-delay:0ms!important;
+    }
+}
+</style>
+</head>
+<body>
+<div id="game">
+ <div class="top"><span class="brand">♥ CRISTEL + NAHÚM</span><span class="hearts">♥ ♥ ♥</span></div>
+ <div class="progress"><span id="bar"></span></div>
+ <main class="scene" id="scene"></main>
+ <div class="footer">UN JUEGUITO HECHO CON AMOR · NIVEL: PARA SIEMPRE</div>
+</div>
+<script>
+let step=0, photoIndex=0;
+const scene=document.getElementById('scene');
+const bar=document.getElementById('bar');
+
+function sky(people="👩🏻‍❤️‍👨🏻"){return `<div class="pixel-sky"><div class="sun"></div><div class="cloud"></div><div class="hill"></div><div class="ground"></div><div class="pixel-couple">${people}</div></div>`}
+
+function buttons(items){return `<div class="choices">${items.map((x,i)=>`<button onclick="${x[1]}">${x[0]}</button>`).join("")}</div>`}
+
+function show(html){scene.innerHTML=html;bar.style.width=(Math.min(step,8)/8*100)+"%";scene.scrollTop=0}
+
+function start(){step=0;show(`${sky()}<h1>Una aventura para mi princesa</h1><p>Había una vez dos personas que todavía no sabían que estaban a punto de convertirse en la historia favorita del otro...</p><div class="dialog">🎮 <strong>Jugadora:</strong> Cristel<br>💌 <strong>Tu compañero de aventura:</strong> Nahúm<br><br>Cristel, mi vida 💘
+
+Hago esto porque no puedo estar cerca de ti esta Navidad, pero quiero decirte que gracias por cada risa, cada abrazo y cada día normal que contigo se vuelve especial.
+
+También por los momentos no tan buenos, pero sé que Dios tiene un propósito para nosotros.
+
+Te amo mucho, mi futura esposa. 🥺💘 
+Tu misión es recorrer algunos recuerdos, encontrar pequeños tesoros y llegar al mensaje final.</div>${buttons([["Comenzar nuestra historia 💗","church()"]])}`)}
+
+function church(){step=1;show(`${sky("⛪")}<h1>Nivel 1: El encuentro inesperado</h1><p>Todo comenzó en un lugar que ninguno de los dos imaginaba que sería el inicio de algo tan bonito: la iglesia.</p><div class="dialog">🥺 Mi abuelita me hizo pasar vergüenza hablándote de mi justo cuando no yo estaba. Y quién iba a decir que, gracias a ese momento, íbamos a conocernos.</div>${buttons([["¡Qué vergüenza! 😂","firstDate()"],["Seguir con la aventura 💕","firstDate()"]])}`)}
+
+function firstDate(){step=2;show(`${sky("💑")}<h1>Nivel 2: El sí que lo cambió todo</h1><p>Hay momentos que se quedan guardados para siempre. Para mí, uno de ellos fue el día en que decidiste ser mi novia.</p><div class="dialog">💗 Ese día no solo empezó un noviazgo. Empezó una aventura de dos, con recuerdos por crear, risas, aprendizajes y muchísimo cariño. Que al día de hoy sigo anhelando como desde el día 1.</div>${buttons([["Guardar este recuerdo ✨","cabin()"]])}`)}
+
+function cabin(){step=3;show(`${sky("🎄")}<h1>Nivel 3: La cabaña navideña</h1><p>¡Tesoro desbloqueado!</p><div class="dialog">🎁 Una cabaña, pijamas navideñas y vos a mi lado. Puede parecer un recuerdo sencillo, pero para mí tiene algo especial: de esos momentos en los que uno quisiera poner pausa para disfrutarlos un poquito más.</div>${buttons([["Ver nuestro álbum 📸","album()"]])}`)}
+
+const albumGroups=[
+{title:"Nuestra segunda salida",photos:[{src:"fotos/foto7.jpg",caption:"Un recuerdo muy especial de nuestra segunda salida."}]},
+{title:"Nuestro recuerdo navideño",photos:[{src:"fotos/foto8.jpg",caption:"Un recuerdo navideño que siempre voy a guardar en mi corazón."}]},
+{title:"Nuestro recuerdo navideño pt 2",photos:[{src:"fotos/foto1.jpg",caption:"Foto linda antes de que te mimieras jeje."},{src:"fotos/foto2.jpg",caption:"Te quedaste mimida junto a mí, mientras recibía y era feliz estando a tu lado."}]},
+{title:"Estrellitas navideñas",photos:[{src:"fotos/foto3.jpg",caption:"La emoción que tenía ese día celebrando mi primera Navidad con la hermosa mujer que Dios me dio."}]},
+{title:"Año nuevo!! Esperábamos el 2025",photos:[{src:"fotos/foto4.jpg",caption:"Era el momento más emocionante: saber que terminaba el año contigo, justo todo lo que pedía."},{src:"fotos/foto5.jpg",caption:"Estrellitas que sobraron en Navidad jeje."}]},
+{title:"Última foto del año",photos:[{src:"fotos/foto6.jpg",caption:"No quiero que sea la última de nuestras vidas, solo del año. La última foto que quiero es el día en que tenga los dedos de pasa."}]}
+];
+
+function album(){step=4;photoIndex=0;renderPhoto()}
+
+function renderPhoto(){
+const group=albumGroups[photoIndex];
+show(`<h1>Nuestro álbum de recuerdos</h1>
+<p>${photoIndex+1} de ${albumGroups.length} · Un pedacito de nosotros</p>
+<h2>${group.title}</h2>
+<div class="photo-gallery">
+${group.photos.map(photo=>`<div class="photo-item"><img class="photo" src="${photo.src}" alt="${group.title}"><div class="photo-caption">${photo.caption}</div></div>`).join("")}
+</div>
+<div class="photo-nav">
+<button onclick="prevPhoto()">← Anterior</button>
+<button onclick="nextPhoto()">Siguiente →</button>
+</div>
+${buttons([["Continuar la aventura 💞","nicknames()"]])}`)
+}
+
+function prevPhoto(){photoIndex=(photoIndex+albumGroups.length-1)%albumGroups.length;renderPhoto()}
+function nextPhoto(){photoIndex=(photoIndex+1)%albumGroups.length;renderPhoto()}
+
+function nicknames(){step=5;show(`${sky("💌")}<h1>Nivel 4: Palabras que son solo nuestras</h1><p>Hay palabras que para los demás son normales, pero para nosotros tienen su propia historia.</p><div class="dialog">🥰 Primero llegó <strong>Mailob</strong>... y ahora también están <strong>mi pulgui</strong> y <strong>mi princesa</strong>.<br><br>No importa cuál use, todos significan lo mismo: que sos alguien demasiado especial para mí.</div>${buttons([["Desbloquear el siguiente recuerdo 🔓","years()"]])}`)}
+
+function years(){step=6;show(`${sky("🌟")}<h1>Nivel 5: 2 años y 4 meses</h1><div class="big-heart">💗</div><p>Dos años y cuatro meses de elegirnos, compartir momentos y construir una historia que sigue escribiéndose.</p><div class="dialog">No todo en una aventura es perfecto, pero lo bonito es tener recuerdos que nos hacen sonreír y seguir encontrando motivos para cuidarnos y acompañarnos.</div>${buttons([["Llegar al mensaje final 💌","letter()"]])}`)}
+
+function letter(){step=7;show(`${sky("💗")}<h1>Una carta de Nahúm para Cristel</h1><div class="dialog">Mi Princesa:<br><br>Si yo pudiera volver al principio, volvería a pasar por aquella vergüenza en la iglesia, por aquella disculpa y por cada pequeño paso que nos trajo hasta aquí.<br><br>Me quedo con el día en que dijiste que sí, momentos como la cabaña y nuestras pijamas navideñas, con nuestras fotos y con esos apodos que solo nosotros entendemos.<br><br>Antes que se acabe el año quiero decirte gracias por estos 2 años y 4 meses. Quiero seguir creando recuerdos contigo, seguir riéndonos y descubrir todo lo bonito que todavía nos espera. Se que no he sido el mejor hombre, tal vez se que has dejado de ser tu pero quiero que abras tu corazón hacia mi, tu novio, quiero decirte que yo quiero iniciar un nuevo año junto a ti, la persona que es mi todo, la mujer que es mi novia que anhelo verla en un vestido blanco, quiero que esa niña chiquita vuelva, esa niña que ve su novio como un libro de cuentos, así quiero mi amor, pero sobre todo quiero que tu estés dispuesta a ser la persona que eres, dando todo por mi,perdóname si te he fallado, faltado el respeto, enserio perdón, pero bueno mi amor gracias por todo.<br><br>Con mucho amor,<br><strong>Tu Nahúm ❤️</strong></div>${buttons([["Tengo una pregunta para vos… 🥺","future()"]])}`)}
+
+function future(){step=8;show(`${sky("💗")}<h1>La última pregunta</h1><p>Después de todo lo que hemos vivido, hay algo que quiero preguntarte...</p><div class="dialog" style="text-align:center"><strong>Mi pulgui, ¿te gustaría que sigamos escribiendo nuestra historia, creando nuevos recuerdos, eligiéndonos entre nosotros y construyendo muchos sueños juntos?</strong></div>${buttons([["Sí, sigamos esta aventura ❤️","ending()"],["¡Claro que sí, Mailob! 🥰","ending()"]])}<div class="note">No hay respuesta incorrecta. Esta pregunta viene desde el corazón.</div>`)}
+
+function ending(){
+step=8;
+show(`${sky("💑")}
+<h1>¡Misión completada!</h1>
+<p>El mejor premio de esta aventura no era un tesoro: eran todos los recuerdos que hemos construido juntos.</p>
+
+<div class="final-scene">
+<div class="final-sun"></div>
+<div class="game-cloud"></div>
+<div class="game-cloud cloud-two"></div>
+<div class="final-hill hill-left"></div>
+<div class="final-hill hill-right"></div>
+<div class="final-bush bush-one"></div>
+<div class="final-bush bush-two"></div>
+<div class="brick-block brick-one"></div>
+<div class="brick-block brick-two"></div>
+<div class="brick-block brick-three"></div>
+<div class="question-block">?</div>
+<div class="final-castle"><div class="castle-window"></div></div>
+<div class="final-flag"></div>
+
+<div class="final-character final-nahum">
+<svg class="character-sprite" viewBox="0 0 96 128" xmlns="http://www.w3.org/2000/svg" aria-label="Nahúm en estilo pixel art">
+<g class="leg-back">
+<rect x="48" y="91" width="18" height="23" class="sprite-pants"/>
+<rect x="48" y="108" width="25" height="10" class="sprite-shoes"/>
+<rect x="48" y="108" width="25" height="4" fill="#d9d5d4"/>
+</g>
+<g class="leg-front">
+<rect x="27" y="91" width="18" height="23" class="sprite-pants"/>
+<rect x="18" y="108" width="28" height="10" class="sprite-shoes"/>
+<rect x="18" y="108" width="28" height="4" fill="#d9d5d4"/>
+</g>
+<g class="arm-back">
+<rect x="58" y="57" width="14" height="28" class="sprite-blue"/>
+<rect x="61" y="78" width="15" height="13" class="sprite-skin"/>
+</g>
+<rect x="26" y="50" width="43" height="45" class="sprite-blue"/>
+<rect x="30" y="55" width="35" height="8" class="sprite-blue-light"/>
+<rect x="26" y="87" width="43" height="8" fill="#173c9b"/>
+<g class="arm-front">
+<rect x="17" y="57" width="14" height="27" class="sprite-blue"/>
+<rect x="13" y="79" width="16" height="13" class="sprite-skin"/>
+</g>
+<rect x="25" y="15" width="47" height="42" class="sprite-skin"/>
+<rect x="21" y="19" width="8" height="28" class="sprite-skin"/>
+<rect x="68" y="21" width="8" height="25" class="sprite-skin"/>
+<rect x="22" y="12" width="49" height="12" class="sprite-hair-nahum"/>
+<rect x="17" y="20" width="13" height="17" class="sprite-hair-nahum"/>
+<rect x="27" y="7" width="37" height="10" class="sprite-hair-nahum"/>
+<rect x="36" y="4" width="28" height="8" class="sprite-hair-nahum"/>
+<rect x="61" y="13" width="13" height="12" class="sprite-hair-nahum"/>
+<rect x="31" y="29" width="15" height="12" class="sprite-lens"/>
+<rect x="49" y="29" width="15" height="12" class="sprite-lens"/>
+<rect x="29" y="27" width="19" height="16" class="sprite-frame"/>
+<rect x="47" y="27" width="19" height="16" class="sprite-frame"/>
+<path d="M48 33h-1" stroke="#3b2925" stroke-width="3"/>
+<rect x="38" y="32" width="4" height="5" class="sprite-eye"/>
+<rect x="55" y="32" width="4" height="5" class="sprite-eye"/>
+<rect x="49" y="44" width="9" height="3" fill="#7b3b32"/>
+<rect x="48" y="42" width="3" height="3" class="sprite-skin"/>
+<rect x="44" y="43" width="3" height="3" class="sprite-mole"/>
+<rect x="38" y="48" width="14" height="3" fill="#73352e"/>
+</svg>
+</div>
+
+<div class="final-character final-cristel">
+<svg class="character-sprite" viewBox="0 0 96 128" xmlns="http://www.w3.org/2000/svg" aria-label="Cristel en estilo pixel art">
+<g class="leg-back">
+<rect x="49" y="91" width="17" height="23" class="sprite-pants"/>
+<rect x="49" y="108" width="26" height="10" class="sprite-shoes"/>
+<rect x="49" y="108" width="26" height="4" fill="#d9d5d4"/>
+</g>
+<g class="leg-front">
+<rect x="28" y="91" width="17" height="23" class="sprite-pants"/>
+<rect x="18" y="108" width="28" height="10" class="sprite-shoes"/>
+<rect x="18" y="108" width="28" height="4" fill="#d9d5d4"/>
+</g>
+<g class="arm-back">
+<rect x="59" y="57" width="14" height="28" class="sprite-pink"/>
+<rect x="62" y="78" width="15" height="13" class="sprite-skin-light"/>
+</g>
+<path d="M27 51h43l7 44H20z" class="sprite-pink"/>
+<rect x="31" y="55" width="34" height="8" class="sprite-pink-light"/>
+<g class="arm-front">
+<rect x="18" y="57" width="14" height="27" class="sprite-pink"/>
+<rect x="13" y="79" width="16" height="13" class="sprite-skin-light"/>
+</g>
+<rect x="25" y="17" width="47" height="42" class="sprite-skin-light"/>
+<rect x="19" y="23" width="10" height="49" class="sprite-hair-cristel"/>
+<rect x="68" y="23" width="11" height="51" class="sprite-hair-cristel"/>
+<rect x="17" y="58" width="13" height="26" class="sprite-hair-cristel"/>
+<rect x="68" y="57" width="13" height="27" class="sprite-hair-cristel"/>
+<rect x="22" y="13" width="51" height="13" class="sprite-hair-cristel"/>
+<rect x="28" y="7" width="39" height="10" class="sprite-hair-cristel"/>
+<rect x="37" y="4" width="24" height="7" class="sprite-hair-cristel"/>
+<rect x="18" y="22" width="12" height="20" class="sprite-hair-cristel"/>
+<rect x="69" y="22" width="10" height="22" class="sprite-hair-cristel"/>
+<g class="princess-crown">
+<path d="M29 13 L32 -2 L42 7 L49 -5 L57 7 L67 -2 L70 13 Z" fill="#ffd447" stroke="#8e561d" stroke-width="3"/>
+<rect x="30" y="11" width="39" height="6" fill="#f6b928" stroke="#8e561d" stroke-width="2"/>
+<rect x="39" y="8" width="5" height="5" fill="#ff7ca9"/>
+<rect x="48" y="2" width="5" height="5" fill="#8ee5ff"/>
+<rect x="57" y="8" width="5" height="5" fill="#ff7ca9"/>
+</g>
+<rect x="31" y="30" width="15" height="12" class="sprite-lens"/>
+<rect x="49" y="30" width="15" height="12" class="sprite-lens"/>
+<rect x="29" y="28" width="19" height="16" class="sprite-frame-cristel"/>
+<rect x="47" y="28" width="19" height="16" class="sprite-frame-cristel"/>
+<path d="M48 34h-1" stroke="#b99554" stroke-width="3"/>
+<rect x="38" y="33" width="4" height="5" class="sprite-eye"/>
+<rect x="55" y="33" width="4" height="5" class="sprite-eye"/>
+<rect x="49" y="45" width="10" height="3" fill="#bd526e"/>
+<rect x="48" y="43" width="3" height="3" class="sprite-skin-light"/>
+</svg>
+</div>
+
+<div class="final-hearts">💗 ❤️ 💕</div>
+<div class="final-hug-text">¡Un beso para mi princesa! 💋</div>
+<div class="final-kiss">💋</div>
+<div class="ground-detail"></div>
+<div class="final-ground"></div>
+</div>
+
+<div class="dialog final-ending-text">
+Cristel + Nahúm<br>
+<strong>Continuará x ∞...</strong><br><br>
+Te amo, mi princesa. 💗<br><br>
+Después de tantas aventuras, mi lugar favorito siempre va a ser a tu lado.<br><br>
+No importa cuántos niveles nos falten por superar, quiero seguir caminándolos con vos.<br><br>
+Ojalá pudiera estar ahí para abrazarte ahora mismo. Pero mientras llega ese día, quiero que sepas que siempre voy a encontrar el camino hacia vos.<br><br>
+Porque mi aventura favorita no es este juego, sos vos. ❤️
+</div>
+
+<h2 class="final-message">¡Nuestra historia continuará! 💗</h2>
+${buttons([["Volver a jugar ↻","start()"]])}`)
+}
+
+start();
+</script>
+</body>
+</html>
